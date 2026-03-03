@@ -1,0 +1,36 @@
+FLOOD RESPONSE PROTOCOL:
+If residential flooding exceeds 3 feet, deploy water rescue units within 15 minutes.
+Prioritize evacuation of elderly, children, and disabled individuals.
+If water levels continue rising, escalate severity to Critical and dispatch medical support teams.
+
+BRIDGE SAFETY PROTOCOL:
+If structural collapse is reported via social media but satellite or sensor data confirms structural stability, classify the report as unverified.
+Assign low trust score (below 40) until official confirmation.
+Block public panic escalation unless verified by two independent sources.
+
+EMERGENCY CALL PRIORITY PROTOCOL:
+Emergency SOS calls originating from affected zones must automatically receive high trust score (above 85).
+Severity level must be classified as Critical if human life is directly threatened.
+Immediate dispatch of nearest available rescue unit is mandatory.
+
+MISINFORMATION MANAGEMENT PROTOCOL:
+Social media posts without geolocation, timestamp validation, or official confirmation should receive trust score below 50.
+If contradictory signals exist (e.g., satellite stable but tweet says collapse), prioritize verified infrastructure data.
+Mark such cases as potential misinformation until verified.
+
+RESOURCE DEPLOYMENT STRATEGY:
+If three or more high-risk signals originate within a 1 km radius within 10 minutes, deploy additional rescue units.
+If infrastructure damage is confirmed, reroute teams using alternate safe corridors.
+Medical units must accompany rescue units when severity level is High or Critical.
+
+MULTI-LINGUAL SIGNAL HANDLING PROTOCOL:
+All distress messages must be translated into standardized English before decision processing.
+Original language content must be preserved for auditing and transparency.
+
+CONFLICT RESOLUTION PROTOCOL:
+When two data sources conflict, prioritize:
+1. Satellite and IoT sensor data
+2. Emergency SOS calls
+3. Verified official communication
+4. Public social media reports
+Lower priority sources should not override higher confidence signals.

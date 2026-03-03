@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Crisis Fusion Command Center</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg: #060912;
+      --panel: #101a2a;
+      --panel-alt: #0a1321;
+      --text: #ebf2ff;
+      --muted: #90a3bd;
+      --critical: #ff4f4f;
+      --high: #ff9f43;
+      --medium: #46d7c8;
+      --low: #55d66b;
+      --misinfo: #f6c453;
+      --primary: #3ea7ff;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: "Segoe UI", "Avenir Next", sans-serif;
+      background:
+        radial-gradient(1000px 500px at 80% -10%, #1e3e73 0%, transparent 60%),
+        radial-gradient(800px 400px at -10% 30%, #15325b 0%, transparent 55%),
+        var(--bg);
+      min-height: 100vh;
+    }
+
+    .header {
+      padding: 18px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: 0.06rem;
+    }
+
+    .title p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .badge.source-gemini { background: rgba(90, 194, 95, 0.25); border-color: rgba(90, 194, 95, 0.7); }
+    .badge.source-fallback { background: rgba(246, 196, 83, 0.25); border-color: rgba(246, 196, 83, 0.7); }
+
+    .clock {
+      color: #b8cdff;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .navbar {
+      display: flex;
+      gap: 20px;
+      padding: 12px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      overflow-x: auto;
+    }
+
+    .navbar a {
+      color: #b9cae0;
+      text-decoration: none;
+      padding-bottom: 6px;
+      white-space: nowrap;
+    }
+
+    .navbar a.active {
+      color: #ffffff;
+      border-bottom: 2px solid var(--primary);
+    }
+
+    .container {
+      padding: 20px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .actions p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    button {
+      border: 0;
+      color: white;
+      background: linear-gradient(90deg, #2582e3, #32b2ff);
+      padding: 8px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .status {
+      min-height: 1rem;
+      color: #bdd6ff;
+      font-size: 0.85rem;
+    }
+
+    .alert-banner {
+      background: rgba(255, 79, 79, 0.2);
+      color: #ffd0d0;
+      border: 1px solid rgba(255, 79, 79, 0.4);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+    }
+
+    .grid-two {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 1.6fr 1fr;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .card p {
+      margin: 8px 0;
+      color: #d9e6f8;
+      font-size: 0.93rem;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .severity-bar {
+      height: 3px;
+      border-radius: 3px;
+      margin-bottom: 10px;
+    }
+
+    .sev-critical { background: var(--critical); }
+    .sev-high { background: var(--high); }
+    .sev-medium { background: var(--medium); }
+    .sev-low { background: var(--low); }
+    .sev-misinformation { background: var(--misinfo); }
+
+    .gauge {
+      background: #243446;
+      height: 9px;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .gauge-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #56f28a, #f5cf4f, #ff6b5a);
+      width: 0%;
+      transition: width 0.8s ease;
+    }
+
+    .reasoning {
+      display: none;
+      background: var(--panel-alt);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: #dce8ff;
+      line-height: 1.3rem;
+    }
+
+    .protocols {
+      margin-top: 8px;
+      color: #bdd6ff;
+      font-size: 0.82rem;
+    }
+
+    .decision-card {
+      border-left: 4px solid #4cb8ff;
+      background: var(--panel-alt);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .decision-card strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    #map {
+      height: 520px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .legend span::before {
+      content: "●";
+      margin-right: 5px;
+    }
+
+    .legend .critical::before { color: var(--critical); }
+    .legend .high::before { color: var(--high); }
+    .legend .medium::before { color: var(--medium); }
+    .legend .low::before { color: var(--low); }
+    .legend .misinfo::before { color: var(--misinfo); }
+
+    .summary {
+      white-space: pre-wrap;
+      line-height: 1.45rem;
+      color: #d9e6f8;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 980px) {
+      .grid-two { grid-template-columns: 1fr; }
+      .container { padding: 14px; }
+      .header { padding: 14px; }
+      .navbar { padding: 10px 14px; }
+    }
+  </style>
+</head>
+<body>
+  {% set critical_count = signals | selectattr('ai_analysis.severity_level', 'equalto', 'Critical') | list | length %}
+  <div class="header">
+    <div class="title">
+      <h1>GLOBAL CRISIS INTELLIGENCE NETWORK</h1>
+      <p>Unified reasoning layer for noisy disaster signals</p>
+    </div>
+    <div class="meta">
+      <span class="badge source-{{ analysis.analysis_source }}">Source: {{ analysis.analysis_source|upper }}</span>
+      <span class="badge">Model: {{ analysis.model }}</span>
+      <span class="badge">Updated: {{ analysis.timestamp_utc }}</span>
+      <span class="clock" id="live-clock">IST --:--:--</span>
+    </div>
+  </div>
+
+  <div class="navbar">
+    <a href="/" class="{{ 'active' if page == 'dashboard' else '' }}">Dashboard</a>
+    <a href="/map" class="{{ 'active' if page == 'map' else '' }}">Live Map</a>
+    <a href="/ai" class="{{ 'active' if page == 'ai' else '' }}">AI Decisions</a>
+    <a href="/about" class="{{ 'active' if page == 'about' else '' }}">About</a>
+    <a href="/sos">Mobile SOS</a>
+  </div>
+
+  <div class="container">
+    <div class="actions">
+      <p>Use Gemini to fuse incoming satellite, social, and SOS streams into actionable response tasks.</p>
+      <button id="run-analysis-btn">Run Gemini Fusion</button>
+      <span id="analysis-status" class="status"></span>
+    </div>
+    <div
+      id="analysis-meta"
+      data-timestamp="{{ analysis.timestamp_utc }}"
+      data-signal-count="{{ signals|length }}"
+      hidden
+    ></div>
+
+    {% if critical_count > 0 %}
+      <div class="alert-banner">LIVE ALERT: {{ critical_count }} critical life-threat signals require immediate deployment.</div>
+    {% endif %}
+
+    {% if page != "dashboard" and decisions %}
+      <div class="card">
+        <h3>Live Deployment Summary</h3>
+        {% for d in decisions %}
+          <div class="decision-card">
+            <strong>{{ d.location }} | Priority: {{ d.priority }}</strong>
+            <div>Rescue Units: {{ d.rescue_units }} | Medical Units: {{ d.medical_units }}</div>
+            <div>{{ d.action }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if page == "dashboard" %}
+      <div class="grid-two">
+        <div>
+          <h2>Signal Stream</h2>
+          {% for s in signals %}
+            {% set severity = s.ai_analysis.severity_level %}
+            <div class="card">
+              <div class="severity-bar sev-{{ severity|lower }}"></div>
+              <h3>{{ s.source }} - {{ s.location }}</h3>
+              <p class="muted">Original: {{ s.message }}</p>
+              <p><strong>Translated:</strong> {{ s.ai_analysis.translated_message }}</p>
+              <p><strong>Severity:</strong> {{ severity }} | <strong>Deployment:</strong> {{ s.deployment }}</p>
+              <p>Trust Score: {{ s.ai_analysis.trust_score }}%</p>
+              <div class="gauge">
+                <div class="gauge-bar" data-width="{{ s.ai_analysis.trust_score }}"></div>
+              </div>
+              <p>Risk Index: {{ s.ai_analysis.risk_index }} / 100</p>
+              {% if s.triggered_protocols %}
+                <p class="protocols">Triggered SOPs: {{ s.triggered_protocols | join(', ') }}</p>
+              {% endif %}
+              <button class="reason-btn" data-id="{{ loop.index }}">Toggle AI Reasoning</button>
+              <div class="reasoning" id="reasoning-{{ loop.index }}">{{ s.ai_analysis.reasoning_log }}</div>
+              <button onclick="playAlert('{{ severity }}')">Voice Alert</button>
+            </div>
+          {% endfor %}
+        </div>
+        <div>
+          <h2>Operational Allocation</h2>
+          {% for d in decisions %}
+            <div class="decision-card">
+              <strong>{{ d.location }} | Priority: {{ d.priority }}</strong>
+              <div>Rescue Units: {{ d.rescue_units }} | Medical Units: {{ d.medical_units }}</div>
+              <div>{{ d.action }}</div>
+              <p class="muted">{{ d.explanation }}</p>
+            </div>
+          {% endfor %}
+          {% if not decisions %}
+            <div class="card">
+              <p>No decisions available yet.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if page == "map" %}
+      <h2>Signal Heat Map</h2>
+      <div class="legend">
+        <span class="critical">Critical</span>
+        <span class="high">High</span>
+        <span class="medium">Medium</span>
+        <span class="low">Low</span>
+        <span class="misinfo">Misinformation</span>
+      </div>
+      <div id="map"></div>
+      <script id="signal-data" type="application/json">{{ signals | tojson }}</script>
+    {% endif %}
+
+    {% if page == "ai" %}
+      <h2>Gemini Reasoning Output</h2>
+      <div class="card">
+        <h3>Global Summary</h3>
+        <p class="summary">{{ summary }}</p>
+      </div>
+      <div class="card">
+        <h3>Deployment Decisions</h3>
+        {% for d in decisions %}
+          <div class="decision-card">
+            <strong>{{ d.location }} | {{ d.priority }}</strong>
+            <div>Rescue: {{ d.rescue_units }} | Medical: {{ d.medical_units }}</div>
+            <div>{{ d.action }}</div>
+            <p class="muted">{{ d.explanation }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if page == "about" %}
+      <h2>Problem and Solution</h2>
+      <div class="card">
+        <p class="summary"><strong>Problem:</strong> During disasters, high-value information arrives fragmented, contradictory, and noisy across satellite feeds, social media, and emergency calls. Manual triage slows response.</p>
+        <p class="summary"><strong>Reasoning Layer:</strong> This FastAPI backend ingests those signals, grounds decisions in SOP knowledge, and invokes Gemini as a fusion engine.</p>
+        <p class="summary"><strong>Outcome:</strong> Instead of a raw dashboard, responders get explainable and actionable recommendations for rescue-unit and medical-aid allocation by location.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>

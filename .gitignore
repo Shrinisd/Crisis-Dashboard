@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.python-version
+.env
+
+# Cache / temp
+analysis_cache.json
+*.log
+*.tmp
+
+# OS
+.DS_Store
+
+# Ngrok artifacts
+ngrok
+ngrok.zip
+
+# Data
+crisis_signals.json
+
+# Misc
+*.sqlite

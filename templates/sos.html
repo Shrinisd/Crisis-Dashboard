@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mobile SOS Intake</title>
+  <style>
+    :root {
+      --bg: #060a14;
+      --panel: #101a2a;
+      --text: #ecf3ff;
+      --muted: #9db2ce;
+      --danger: #ff5b5b;
+      --primary: #2ea8ff;
+      --ok: #60d394;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Avenir Next", sans-serif;
+      color: var(--text);
+      background: radial-gradient(1000px 600px at 50% -20%, #173867 0%, transparent 60%), var(--bg);
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .title {
+      margin: 6px 0 12px;
+      font-size: 1.35rem;
+      line-height: 1.6rem;
+    }
+    .subtitle {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.3rem;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 5px;
+      font-size: 0.88rem;
+      color: #d4e2f8;
+    }
+    input, select, textarea, button {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      background: #0b1321;
+      color: var(--text);
+      padding: 10px;
+      font-size: 0.95rem;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    button {
+      border: 0;
+      margin-top: 12px;
+      background: linear-gradient(90deg, #2582e3, #36b5ff);
+      font-weight: 700;
+    }
+    .btn-secondary {
+      background: linear-gradient(90deg, #2f4f72, #365f8d);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .hint {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .status {
+      margin-top: 12px;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.9rem;
+      line-height: 1.25rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      white-space: pre-wrap;
+    }
+    .ok { border-color: rgba(96, 211, 148, 0.7); background: rgba(96, 211, 148, 0.13); }
+    .err { border-color: rgba(255, 91, 91, 0.7); background: rgba(255, 91, 91, 0.12); }
+    .links {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .build {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    .links a {
+      color: #c8ddff;
+      font-size: 0.85rem;
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 7px 10px;
+      border-radius: 8px;
+    }
+    @media (max-width: 520px) {
+      .row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 class="title">Mobile SOS Intake</h1>
+    <p class="subtitle">Use this page on iPhone to send emergency signals directly to the command center.</p>
+
+    <div class="card">
+      <form id="sos-form">
+        <label for="incident-type">Incident Type</label>
+        <select id="incident-type" required>
+          <option>Flood</option>
+          <option>Landslide</option>
+          <option>Building Collapse</option>
+          <option>Medical Emergency</option>
+          <option>Fire</option>
+          <option>Other</option>
+        </select>
+
+        <label for="message">SOS Message</label>
+        <textarea id="message" required placeholder="Describe what is happening and how many people are at risk"></textarea>
+
+        <div class="row">
+          <div>
+            <label for="language">Language</label>
+            <select id="language" required>
+              <option>English</option>
+              <option>Tamil</option>
+              <option>Hindi</option>
+              <option>Malayalam</option>
+              <option>Telugu</option>
+            </select>
+          </div>
+          <div>
+            <label for="location">Location Label</label>
+            <input id="location" type="text" placeholder="Landmark / area name">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="caller-name">Caller Name (optional)</label>
+            <input id="caller-name" type="text" placeholder="Name">
+          </div>
+          <div>
+            <label for="contact">Contact (optional)</label>
+            <input id="contact" type="text" placeholder="Phone number">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="lat">Latitude</label>
+            <input id="lat" type="text" placeholder="Optional (e.g. 12.971600)">
+          </div>
+          <div>
+            <label for="lng">Longitude</label>
+            <input id="lng" type="text" placeholder="Optional (e.g. 79.159000)">
+          </div>
+        </div>
+
+        <button type="button" class="btn-secondary" id="gps-btn">Use Current GPS Location</button>
+        <p class="hint">Allow location permission when prompted. If blocked on local HTTP, enter location label or lat/lng manually.</p>
+
+        <button type="submit" id="submit-btn">Send SOS To Command Center</button>
+      </form>
+
+      <div id="status" class="status" hidden></div>
+      <div class="links">
+        <a href="/">Open Dashboard</a>
+        <a href="/api/signals" target="_blank" rel="noopener">View Raw Signals</a>
+      </div>
+      <div class="build">SOS Build: 2026-03-03-v3</div>
+    </div>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const gpsBtn = document.getElementById("gps-btn");
+    const form = document.getElementById("sos-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const apiUrl = window.location.origin + "/api/sos";
+
+    function showStatus(message, ok) {
+      statusEl.hidden = false;
+      statusEl.className = "status " + (ok ? "ok" : "err");
+      statusEl.textContent = message;
+    }
+
+    function parseCoordinate(value) {
+      const raw = String(value || "").trim();
+      if (!raw) return null;
+      const normalized = raw.replace(",", ".");
+      const parsed = Number(normalized);
+      if (!Number.isFinite(parsed)) return null;
+      return parsed;
+    }
+
+    gpsBtn.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        showStatus("Geolocation is not supported on this browser.", false);
+        return;
+      }
+
+      showStatus("Fetching GPS location...", true);
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          document.getElementById("lat").value = position.coords.latitude.toFixed(6);
+          document.getElementById("lng").value = position.coords.longitude.toFixed(6);
+          showStatus("GPS captured successfully.", true);
+        },
+        (error) => {
+          showStatus(
+            "Failed to fetch GPS: " + error.message +
+            "\nTip: iPhone may block GPS on non-HTTPS local URLs. Enter location manually or use an HTTPS tunnel.",
+            false
+          );
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+      );
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const payload = {
+        incident_type: document.getElementById("incident-type").value,
+        message: document.getElementById("message").value.trim(),
+        language: document.getElementById("language").value,
+        location: document.getElementById("location").value.trim() || null,
+        caller_name: document.getElementById("caller-name").value.trim() || null,
+        contact: document.getElementById("contact").value.trim() || null,
+        run_analysis: true,
+        keep_latest: 30,
+      };
+
+      const latValue = parseCoordinate(document.getElementById("lat").value);
+      const lngValue = parseCoordinate(document.getElementById("lng").value);
+      if (latValue !== null && lngValue !== null) {
+        payload.lat = latValue;
+        payload.lng = lngValue;
+      }
+
+      if (!payload.message) {
+        showStatus("Message is required.", false);
+        return;
+      }
+
+      submitBtn.disabled = true;
+      showStatus("Sending SOS to " + apiUrl + "...", true);
+
+      try {
+        const response = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        let data = null;
+        try {
+          data = await response.json();
+        } catch (_) {
+          data = {};
+        }
+        if (!response.ok) {
+          throw new Error(data.detail || ("Failed to submit SOS (HTTP " + response.status + ")"));
+        }
+
+        const message = [
+          "SOS received by command center.",
+          "Analysis source: " + (data.analysis_source || "unknown"),
+          "Total tracked signals: " + data.total_signals,
+          "Timestamp: " + (data.timestamp_utc || "-")
+        ].join("\n");
+
+        showStatus(message, true);
+        form.reset();
+        document.getElementById("lat").value = "";
+        document.getElementById("lng").value = "";
+      } catch (error) {
+        showStatus(String(error), false);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
